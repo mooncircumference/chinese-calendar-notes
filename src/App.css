@@ -145,7 +145,8 @@
   pointer-events: none;
 }
 
-.month-notes {
+.month-notes,
+.backup-panel {
   position: relative;
   width: 100%;
   max-width: 680px;
@@ -158,7 +159,8 @@
   box-shadow: var(--shadow);
 }
 
-.month-notes::before {
+.month-notes::before,
+.backup-panel::before {
   content: '';
   display: block;
   height: 10px;
@@ -168,13 +170,15 @@
   pointer-events: none;
 }
 
-.month-notes h2 {
+.month-notes h2,
+.backup-panel h2 {
   margin: 0 0 10px;
   color: var(--vermillion);
   font-size: 18px;
 }
 
-.month-notes p {
+.month-notes p,
+.backup-message {
   margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
@@ -223,6 +227,85 @@
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
+}
+
+.backup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.backup-actions button {
+  min-height: 42px;
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(255, 252, 245, 0.95);
+  font: inherit;
+  cursor: pointer;
+}
+
+.backup-actions button:first-child {
+  border-color: var(--vermillion);
+  color: #fffaf2;
+  background: var(--vermillion);
+}
+
+.backup-actions button:hover,
+.backup-mode label:hover {
+  border-color: var(--gold);
+  background: rgba(217, 179, 107, 0.14);
+}
+
+.backup-actions button:first-child:hover {
+  background: #741717;
+}
+
+.backup-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.backup-mode legend {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.backup-mode label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid rgba(217, 179, 107, 0.38);
+  border-radius: 12px;
+  background: var(--card-soft);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.backup-mode input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--vermillion);
+}
+
+.backup-file-input {
+  display: none;
+}
+
+.backup-message {
+  margin-top: 10px;
+  line-height: 1.45;
 }
 
 .calendar-header {
@@ -485,9 +568,9 @@
   font-weight: 700;
 }
 
-.day-detail-backdrop {
+.day-detail-backdrop,
+.today-reminder-backdrop {
   position: fixed;
-  z-index: 10;
   inset: 0;
   display: flex;
   align-items: center;
@@ -496,7 +579,16 @@
   background: rgba(50, 39, 27, 0.36);
 }
 
-.day-detail-dialog {
+.day-detail-backdrop {
+  z-index: 10;
+}
+
+.today-reminder-backdrop {
+  z-index: 11;
+}
+
+.day-detail-dialog,
+.today-reminder-dialog {
   position: relative;
   width: min(100%, 380px);
   max-height: calc(100vh - 36px);
@@ -509,7 +601,8 @@
   box-shadow: 0 24px 60px rgba(73, 49, 28, 0.2);
 }
 
-.day-detail-dialog::before {
+.day-detail-dialog::before,
+.today-reminder-dialog::before {
   content: '';
   position: absolute;
   top: 8px;
@@ -521,12 +614,93 @@
   pointer-events: none;
 }
 
-.day-detail-dialog h2 {
+.day-detail-dialog h2,
+.today-reminder-dialog h2 {
   position: relative;
   margin: 0 0 14px;
   color: var(--vermillion);
   font-size: 22px;
   line-height: 1.25;
+}
+
+.today-reminder-summary {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.today-reminder-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-reminder-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 10px;
+  border: 1px solid rgba(217, 179, 107, 0.38);
+  border-radius: 12px;
+  background: var(--card-soft);
+  color: var(--ink);
+}
+
+.today-reminder-item span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-reminder-item em {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid rgba(139, 30, 30, 0.16);
+  border-radius: 999px;
+  color: var(--vermillion);
+  background: rgba(139, 30, 30, 0.08);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.today-reminder-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.today-reminder-actions button {
+  min-height: 42px;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.today-reminder-actions button:first-child {
+  border: 1px solid var(--border-gold);
+  color: var(--ink);
+  background: rgba(255, 252, 245, 0.95);
+}
+
+.today-reminder-actions button:first-child:hover {
+  background: rgba(217, 179, 107, 0.14);
+}
+
+.today-reminder-actions button:last-child {
+  border: 1px solid var(--vermillion);
+  color: #fffaf2;
+  background: var(--vermillion);
+}
+
+.today-reminder-actions button:last-child:hover {
+  background: #741717;
 }
 
 .day-detail-list {

@@ -84,6 +84,10 @@ export function deleteNote(noteId: string): void {
   writeNotes(getAllNotes().filter((note) => note.id !== noteId))
 }
 
+export function replaceNotes(notes: Note[]): void {
+  writeNotes(notes)
+}
+
 export function hasNotesOnDate(dateKey: string): boolean {
   return getNotesByDate(dateKey).length > 0
 }

@@ -1,17 +1,22 @@
 import { useMemo, useState } from 'react'
+import BackupPanel from './components/BackupPanel'
 import CalendarHeader from './components/CalendarHeader'
 import DayDetailDialog from './components/DayDetailDialog'
 import MonthGrid from './components/MonthGrid'
 import MonthNotesList from './components/MonthNotesList'
+import TodayReminderDialog from './components/TodayReminderDialog'
 import WeekHeader from './components/WeekHeader'
+import type { BackupImportMode } from './types/backup'
 import type { CalendarDay } from './types/calendar'
 import type { Note, NoteDraft } from './types/note'
 import type { SearchResult } from './types/search'
-import { generateMonthDays } from './utils/calendar'
+import { downloadBackup, importBackupFile, mergeNotes } from './utils/backup'
+import { formatDateKey, generateMonthDays } from './utils/calendar'
 import { getMonthNoteItems, getNotesForDate } from './utils/notes'
 import {
   deleteNote as deleteStoredNote,
   getAllNotes,
+  replaceNotes,
   saveNote,
   updateNote,
 } from './utils/notesStorage'
@@ -32,11 +37,23 @@ function createNoteId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
+function hasTodayNotesOnLoad() {
+  const todayDateKey = formatDateKey(new Date())
+
+  return getNotesForDate(getAllNotes(), todayDateKey).length > 0
+}
+
 function App() {
   const [currentMonth, setCurrentMonth] = useState(getCurrentMonth)
   const [selectedDay, setSelectedDay] = useState<CalendarDay | null>(null)
   const [notes, setNotes] = useState<Note[]>(getAllNotes)
   const [searchKeyword, setSearchKeyword] = useState('')
+  const [backupImportMode, setBackupImportMode] =
+    useState<BackupImportMode>('merge')
+  const [backupMessage, setBackupMessage] = useState('')
+  const [todayDateKey] = useState(() => formatDateKey(new Date()))
+  const [isTodayReminderOpen, setIsTodayReminderOpen] =
+    useState(hasTodayNotesOnLoad)
 
   const year = currentMonth.getFullYear()
   const month = currentMonth.getMonth()
@@ -55,6 +72,10 @@ function App() {
         ? getNotesForDate(notes, selectedDay.dateKey)
         : [],
     [notes, selectedDay],
+  )
+  const todayReminderNotes = useMemo(
+    () => getNotesForDate(notes, todayDateKey),
+    [notes, todayDateKey],
   )
 
   function showPreviousMonth() {
@@ -95,6 +116,11 @@ function App() {
     setSearchKeyword('')
   }
 
+  function openTodayDetails() {
+    setIsTodayReminderOpen(false)
+    jumpToDate(todayDateKey)
+  }
+
   function refreshNotes() {
     setNotes(getAllNotes())
   }
@@ -121,6 +147,34 @@ function App() {
   function handleUpdateNote(updatedNote: Note) {
     updateNote(updatedNote)
     refreshNotes()
+  }
+
+  function handleExportBackup() {
+    downloadBackup(notes)
+    setBackupMessage('\u5907\u4efd\u6587\u4ef6\u5df2\u5f00\u59cb\u4e0b\u8f7d')
+  }
+
+  async function handleImportBackup(file: File) {
+    try {
+      const backup = await importBackupFile(file)
+      const importedNotes = backup.data.notes
+      const nextNotes =
+        backupImportMode === 'replace'
+          ? importedNotes
+          : mergeNotes(notes, importedNotes)
+
+      replaceNotes(nextNotes)
+      setNotes(nextNotes)
+      setBackupMessage(
+        `${'\u5bfc\u5165\u6210\u529f\uff0c\u5907\u4efd\u4e2d\u5305\u542b '}${importedNotes.length}${'\u6761\u7b14\u8bb0'}`,
+      )
+    } catch (error) {
+      setBackupMessage(
+        error instanceof Error
+          ? error.message
+          : '\u5bfc\u5165\u5931\u8d25\uff0c\u8bf7\u68c0\u67e5\u5907\u4efd\u6587\u4ef6',
+      )
+    }
   }
 
   return (
@@ -166,6 +220,21 @@ function App() {
         />
       </section>
       <MonthNotesList items={monthNoteItems} onSelectDate={jumpToDate} />
+      <BackupPanel
+        importMode={backupImportMode}
+        message={backupMessage}
+        onImportModeChange={setBackupImportMode}
+        onExportBackup={handleExportBackup}
+        onImportBackup={handleImportBackup}
+      />
+      {isTodayReminderOpen && todayReminderNotes.length > 0 && (
+        <TodayReminderDialog
+          dateKey={todayDateKey}
+          notes={todayReminderNotes}
+          onClose={() => setIsTodayReminderOpen(false)}
+          onViewToday={openTodayDetails}
+        />
+      )}
       {selectedDay && (
         <DayDetailDialog
           day={selectedDay}
